@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-export type World = 'bayyina' | 'careely' | 'sanad' | 'medical'
+export type World = 'bayyina' | 'careely' | 'sanad' | 'medical' | 'sada'
 
 // Live picture of each project. It runs on its own, follows the pointer and pulses on click.
 export function Art({ world }: { world: World }) {
@@ -101,6 +101,27 @@ export function Art({ world }: { world: World }) {
             g.strokeRect(x0 + c * bw + 4, yy, bw - 8, 26)
             line(`M${x0 + c * bw + 16} ${yy + 13}h${(bw - 40) * (0.4 + ((r + c) % 4) / 6)}`, ink(0.35), 3)
           }
+      }
+
+
+      if (world === 'sada') {
+        // Two voices share one recording; the pointer picks a turn.
+        const n = 30, bw = w / n
+        const pick = Math.max(0, Math.min(n - 1, Math.floor((m.x - x0) / bw)))
+        for (let i = 0; i < n; i++) {
+          const second = i % 5 === 1 || i % 9 === 4
+          const amp = 0.22 + Math.abs(Math.sin(i * 1.9 + t * 1.3)) * 0.62
+          const bh = h * 0.5 * amp
+          const on = i === pick
+          g.fillStyle = on ? ink(0.95, HOT) : second ? ink(0.32) : ink(0.16)
+          const top = second ? cy - bh : cy + 6
+          g.fillRect(x0 + i * bw + 3, top, bw - 6, bh)
+        }
+        line(`M${x0} ${cy + 3}h${w}`, ink(0.45))
+        text('Speaker 1', x0 + 44, y0 + 6, ink(0.7))
+        text('Speaker 2', x0 + 44, y0 + h + 4, ink(0.9, HOT))
+        dot(x0 + pick * bw + bw / 2, cy, 5, ink(1, HOT))
+        text(`${Math.floor(pick / 3)}:${String((pick * 7) % 60).padStart(2, '0')}`, x0 + pick * bw + bw / 2, y0 - 12, ink(0.9), 12)
       }
 
       if (world === 'medical') {
